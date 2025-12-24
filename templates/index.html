@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Spam Detector</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.container {
+    background: #ffffff;
+    width: 420px;
+    padding: 35px 30px;
+    border-radius: 18px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+    text-align: center;
+    animation: fadeIn 0.8s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.container h1 {
+    margin-bottom: 10px;
+    font-weight: 600;
+    color: #333;
+}
+
+.container p {
+    font-size: 14px;
+    color: #777;
+    margin-bottom: 20px;
+}
+
+textarea {
+    width: 100%;
+    height: 120px;
+    border-radius: 12px;
+    border: 1px solid #ddd;
+    padding: 12px;
+    resize: none;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+textarea:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 2px rgba(102,126,234,0.2);
+}
+
+button {
+    width: 100%;
+    margin-top: 20px;
+    padding: 12px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(102,126,234,0.4);
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+#result {
+    margin-top: 25px;
+    font-size: 18px;
+    font-weight: 600;
+    min-height: 30px;
+}
+
+.badge {
+    display: inline-block;
+    padding: 6px 16px;
+    border-radius: 20px;
+    animation: pop 0.4s ease;
+}
+
+@keyframes pop {
+    from { transform: scale(0.7); opacity: 0; }
+    to   { transform: scale(1); opacity: 1; }
+}
+
+.spam {
+    background: #ff4d4f;
+    color: white;
+}
+
+.ham {
+    background: #52c41a;
+    color: white;
+}
+
+.loading {
+    color: #667eea;
+}
+
+footer {
+    margin-top: 25px;
+    font-size: 12px;
+    color: #aaa;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>📩 Spam Detector</h1>
+    <p>Check whether a message is spam or safe</p>
+
+    <textarea id="message" placeholder="Type your message here..."></textarea>
+    <button onclick="checkSpam()">Detect Spam</button>
+
+    <div id="result"></div>
+
+    <footer>Powered by ML & Django</footer>
+</div>
+
+<script>
+async function checkSpam() {
+    const msg = document.getElementById("message").value;
+    const resultDiv = document.getElementById("result");
+
+    if (!msg.trim()) {
+        resultDiv.innerHTML = "<span class='badge spam'>Please enter a message</span>";
+        return;
+    }
+
+    resultDiv.innerHTML = "<span class='loading'>⏳ Analyzing...</span>";
+
+    try {
+        const response = await fetch("/predict/", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: msg })
+        });
+
+        const data = await response.json();
+
+        if (data.prediction === "Spam") {
+            resultDiv.innerHTML = "<span class='badge spam'>🚨 Spam Message</span>";
+        } else {
+            resultDiv.innerHTML = "<span class='badge ham'>✅ Not Spam</span>";
+        }
+    } catch (err) {
+        resultDiv.innerHTML = "<span class='badge spam'>❌ Server Error</span>";
+        console.error(err);
+    }
+}
+</script>
+
+</body>
+</html>
